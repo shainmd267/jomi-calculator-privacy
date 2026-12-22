@@ -1,1 +1,496 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>জমির পরিমাপ ও কাঠা-বিঘা ক্যালকুলেটর | Jomi Mapar Calculator</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://shainmd267.github.io/jomi-calculator/20261220_215359.png">
+  <meta name="description" content="অনলাইনে সহজেই জমির পরিমাপ করুন। বাংলা জমি মাপার ক্যালকুলেটর (Jomi Calculator) দিয়ে শতাংশ, কাঠা, বিঘা, একর, বর্গফুট ও বর্গমিটারের নির্ভুল হিসাব করুন। ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা বা ৩৩ শতাংশ।">
+  <meta name="keywords" content="জমির পরিমাপ, জমি মাপার ক্যালকুলেটর, শতাংশ থেকে কাঠা, বিঘা কাঠা হিসাব, jomi mapar calculator, land measurement bangladesh">
+  <meta name="author" content="shainmd267">
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --card: #fff;
+      --text: #2c3e50;
+      --muted: #555;
+      --primary: #1e6f5c;
+      --primary-dark: #165445;
+      --border: #e6ece9;
+      --input-border: #ccd6d1;
+      --box: #eef5f2;
+    }
+    body.dark {
+      --bg: #121a17;
+      --card: #1b2622;
+      --text: #e6f2ed;
+      --muted: #a3b8b0;
+      --primary: #2d9c75;
+      --primary-dark: #237d5d;
+      --border: #2c3e37;
+      --input-border: #3a4f47;
+      --box: #22302b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, "Noto Sans Bengali", sans-serif;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+    main { width: min(96vw, 480px); }
+    header { text-align: center; margin-bottom: 16px; position: relative; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .mode-btn {
+      width: auto;
+      padding: 6px 12px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    h1 { font-size: 23px; margin: 0 0 6px; color: var(--primary); }
+    header p { margin: 0; font-size: 13px; color: var(--muted); }
+    .apk-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 18px;
+      background: #0f5132;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+    .apk-btn:active { background: #0a3622; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { background: var(--primary-dark); }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 9px;
+      font-size: 13px;
+    }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .res-box { background: var(--box); padding: 10px; border-radius: 8px; text-align: center; }
+    .res-box small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .res-box b { font-size: 16px; color: var(--primary); }
+    .info { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 8px; }
+    .ad-box { text-align: center; margin: 16px 0; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 10px; }
+    .history-header h2 { border: 0; padding: 0; margin: 0; }
+    .clear-btn { width: auto; padding: 5px 10px; background: #d64545; font-size: 12px; border-radius: 6px; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .history-item:last-child { border-bottom: none; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2933;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-G11DQYHWLE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-G11DQYHWLE');
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="top-bar">
+        <span style="font-size:12px;color:var(--muted);" data-i18n="topLabel">বাংলা ক্যালকুলেটর</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="mode-btn" onclick="toggleTheme()" id="themeBtn">ডার্ক মোড</button>
+          <select id="langSelect" onchange="changeLanguage(this.value)" style="width:auto; padding:4px 8px; border-radius:6px; border:1px solid var(--input-border); font-size:12px; margin-bottom:0; background:var(--card); color:var(--text);">
+            <option value="bn">বাংলা</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+      </div>
+      <h1 data-i18n="title">জমির পরিমাপ ক্যালকুলেটর</h1>
+      <p data-i18n="subtitle">শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল বাংলা হিসাব</p>
+      <a class="apk-btn" href="jomi-calculator.apk" download data-i18n="apkBtn">📥 Android APK ডাউনলোড করুন</a>
+    </header>
 
+    <!-- একক রূপান্তর -->
+    <section class="card">
+      <h2 data-i18n="sec1">১. একক রূপান্তর (Converter)</h2>
+      <div class="row">
+        <div>
+          <label for="val" data-i18n="amount">পরিমাণ লিখুন</label>
+          <input type="number" id="val" data-i18n-placeholder="phAmount" placeholder="যেমন: 5" step="any" oninput="convert()">
+        </div>
+        <div>
+          <label for="unit" data-i18n="selectUnit">একক নির্বাচন করুন</label>
+          <select id="unit" onchange="convert()">
+            <option value="shotangsho" data-i18n="optShot">শতাংশ / ডিসিমেল</option>
+            <option value="katha" data-i18n="katha">কাঠা</option>
+            <option value="bigha" data-i18n="bigha">বিঘা</option>
+            <option value="acre" data-i18n="acre">একর</option>
+            <option value="sqft" data-i18n="sqft">বর্গফুট</option>
+            <option value="sqm" data-i18n="sqm">বর্গমিটার</option>
+          </select>
+        </div>
+      </div>
+      <div class="result-grid">
+        <div class="res-box"><small data-i18n="decimal">শতাংশ</small><b id="r-shot">0</b></div>
+        <div class="res-box"><small data-i18n="katha">কাঠা</small><b id="r-katha">0</b></div>
+        <div class="res-box"><small data-i18n="bigha">বিঘা</small><b id="r-bigha">0</b></div>
+        <div class="res-box"><small data-i18n="acre">একর</small><b id="r-acre">0</b></div>
+        <div class="res-box"><small data-i18n="sqft">বর্গফুট</small><b id="r-sqft">0</b></div>
+        <div class="res-box"><small data-i18n="sqm">বর্গমিটার</small><b id="r-sqm">0</b></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-outline" onclick="copyText()" data-i18n="copyBtn">ফলাফল কপি</button>
+        <button class="btn-outline" onclick="shareText()" data-i18n="shareBtn">শেয়ার করুন</button>
+      </div>
+    </section>
+
+    <!-- দৈর্ঘ্য প্রস্থ দিয়ে হিসাব -->
+    <section class="card">
+      <h2 data-i18n="sec2">২. দৈর্ঘ্য ও প্রস্থ দিয়ে জমির মাপ</h2>
+      <div class="row">
+        <div>
+          <label for="len" data-i18n="length">দৈর্ঘ্য (ফুট)</label>
+          <input type="number" id="len" data-i18n-placeholder="phLen" placeholder="যেমন: 60" step="any">
+        </div>
+        <div>
+          <label for="wid" data-i18n="width">প্রস্থ (ফুট)</label>
+          <input type="number" id="wid" data-i18n-placeholder="phWid" placeholder="যেমন: 30" step="any">
+        </div>
+      </div>
+      <button onclick="calcArea()" data-i18n="calculate">হিসাব করুন ও সেভ রাখুন</button>
+      <div class="result-grid" id="area-res" style="display:none">
+        <div class="res-box"><small data-i18n="totalSqft">মোট বর্গফুট</small><b id="a-sqft">0</b></div>
+        <div class="res-box"><small data-i18n="decimal">শতাংশ</small><b id="a-shot">0</b></div>
+        <div class="res-box"><small data-i18n="katha">কাঠা</small><b id="a-katha">0</b></div>
+        <div class="res-box"><small data-i18n="bigha">বিঘা</small><b id="a-bigha">0</b></div>
+      </div>
+    </section>
+
+    <!-- Adsterra Banner -->
+    <div class="ad-box">
+      <script>
+        atOptions = {
+          'key' : 'e396fc01c153c95c06d02c2f38dbd05c',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/e396fc01c153c95c06d02c2f38dbd05c"></script>
+    </div>
+
+    <!-- হিসাবের ইতিহাস -->
+    <section class="card">
+      <div class="history-header">
+        <h2 data-i18n="history">৩. হিসাবের ইতিহাস (History)</h2>
+        <button class="clear-btn" onclick="clearHistory()" data-i18n="clearBtn">মুছুন</button>
+      </div>
+      <div id="historyList" class="info">কোনো সংরক্ষিত হিসাব নেই।</div>
+    </section>
+
+    <!-- প্রয়োজনীয় সূত্র -->
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/15166829e929d4681e34b9c4725ea1dd"></script>
+    <div id="container-15166829e929d4681e34b9c4725ea1dd"></div>
+    <section class="card">
+      <h2 data-i18n="sec4">জমি মাপার মৌলিক সূত্র (বাংলাদেশ)</h2>
+      <div class="info" data-i18n-html="formulaText">
+        • ১ শতাংশ = ৪৩৫.৬ বর্গফুট<br>
+        • ১ কাঠা = ৭২০ বর্গফুট (প্রায় ১.৬৫ শতাংশ)<br>
+        • ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ = ১৪,৪০০ বর্গফুট<br>
+        • ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">কপি হয়েছে!</div>
+
+  <script>
+    const translations = {
+      bn: {
+        topLabel: "বাংলা ক্যালকুলেটর",
+        darkMode: "ডার্ক মোড",
+        lightMode: "লাইট মোড",
+        title: "জমির পরিমাপ ক্যালকুলেটর",
+        subtitle: "শতাংশ, কাঠা, বিঘা, একর ও বর্গফুটের নির্ভুল বাংলা হিসাব",
+        apkBtn: "📥 Android APK ডাউনলোড করুন",
+        sec1: "১. একক রূপান্তর (Converter)",
+        amount: "পরিমাণ লিখুন",
+        phAmount: "যেমন: 5",
+        selectUnit: "একক নির্বাচন করুন",
+        optShot: "শতাংশ / ডিসিমেল",
+        decimal: "শতাংশ",
+        katha: "কাঠা",
+        bigha: "বিঘা",
+        acre: "একর",
+        sqft: "বর্গফুট",
+        sqm: "বর্গমিটার",
+        totalSqft: "মোট বর্গফুট",
+        copyBtn: "ফলাফল কপি",
+        shareBtn: "শেয়ার করুন",
+        sec2: "২. দৈর্ঘ্য ও প্রস্থ দিয়ে জমির মাপ",
+        length: "দৈর্ঘ্য (ফুট)",
+        phLen: "যেমন: 60",
+        width: "প্রস্থ (ফুট)",
+        phWid: "যেমন: 30",
+        calculate: "হিসাব করুন ও সেভ রাখুন",
+        history: "৩. হিসাবের ইতিহাস (History)",
+        clearBtn: "মুছুন",
+        noHistory: "কোনো সংরক্ষিত হিসাব নেই।",
+        sec4: "জমি মাপার মৌলিক সূত্র (বাংলাদেশ)",
+        formulaText: "• ১ শতাংশ = ৪৩৫.৬ বর্গফুট<br>• ১ কাঠা = ৭২০ বর্গফুট (প্রায় ১.৬৫ শতাংশ)<br>• ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ = ১৪,৪০০ বর্গফুট<br>• ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট",
+        toastInvalid: "সঠিক দৈর্ঘ্য ও প্রস্থ লিখুন",
+        toastCopy: "ফলাফল কপি হয়েছে!",
+        toastCopyFail: "কপি করা সম্ভব হয়নি",
+        toastClear: "ইতিহাস মুছে ফেলা হয়েছে"
+      },
+      en: {
+        topLabel: "Land Calculator",
+        darkMode: "Dark Mode",
+        lightMode: "Light Mode",
+        title: "Jomi Calculator",
+        subtitle: "Accurate conversion of Decimal, Katha, Bigha, Acre & Sq. Ft",
+        apkBtn: "📥 Download Android APK",
+        sec1: "1. Unit Converter",
+        amount: "Enter Amount",
+        phAmount: "e.g. 5",
+        selectUnit: "Select Unit",
+        optShot: "Decimal / Shotangsho",
+        decimal: "Decimal",
+        katha: "Katha",
+        bigha: "Bigha",
+        acre: "Acre",
+        sqft: "Sq. Ft",
+        sqm: "Sq. Meter",
+        totalSqft: "Total Sq. Ft",
+        copyBtn: "Copy Result",
+        shareBtn: "Share",
+        sec2: "2. Measure by Length & Width",
+        length: "Length (ft)",
+        phLen: "e.g. 60",
+        width: "Width (ft)",
+        phWid: "e.g. 30",
+        calculate: "Calculate & Save",
+        history: "3. Calculation History",
+        clearBtn: "Clear",
+        noHistory: "No saved calculations yet.",
+        sec4: "Basic Land Measurement Formulas",
+        formulaText: "• 1 Decimal = 435.6 Sq. Ft<br>• 1 Katha = 720 Sq. Ft (~1.65 Decimal)<br>• 1 Bigha = 20 Katha = 33 Decimal = 14,400 Sq. Ft<br>• 1 Acre = 100 Decimal = 43,560 Sq. Ft",
+        toastInvalid: "Enter valid length and width",
+        toastCopy: "Result copied!",
+        toastCopyFail: "Failed to copy",
+        toastClear: "History cleared"
+      },
+      hi: {
+        topLabel: "भूमि कैलकुलेटर",
+        darkMode: "डार्क मोड",
+        lightMode: "लाइट मोड",
+        title: "भूमि कैलकुलेटर",
+        subtitle: "डिसमिल, कट्ठा, बीघा, एकड़ और वर्ग फ़ुट का सटीक हिसाब",
+        apkBtn: "📥 Android APK डाउनलोड करें",
+        sec1: "1. इकाई परिवर्तक (Converter)",
+        amount: "मात्रा लिखें",
+        phAmount: "जैसे: 5",
+        selectUnit: "इकाई चुनें",
+        optShot: "डिसमिल / शतांश",
+        decimal: "डिसमिल",
+        katha: "कट्ठा",
+        bigha: "बीघा",
+        acre: "एकड़",
+        sqft: "वर्ग फ़ुट",
+        sqm: "वर्ग मीटर",
+        totalSqft: "कुल वर्ग फ़ुट",
+        copyBtn: "परिणाम कॉपी करें",
+        shareBtn: "शेयर करें",
+        sec2: "2. लंबाई और चौड़ाई से माप",
+        length: "लंबाई (फ़ुट)",
+        phLen: "जैसे: 60",
+        width: "चौड़ाई (फ़ुट)",
+        phWid: "जैसे: 30",
+        calculate: "गणना करें और सेव करें",
+        history: "3. गणना इतिहास",
+        clearBtn: "हटाएं",
+        noHistory: "कोई सहेजी गई गणना नहीं है।",
+        sec4: "भूमि मापने के मूल सूत्र",
+        formulaText: "• 1 डिसमिल = 435.6 वर्ग फ़ुट<br>• 1 कट्ठा = 720 वर्ग फ़ुट (~1.65 डिसमिल)<br>• 1 बीघा = 20 कट्ठा = 33 डिसमिल = 14,400 वर्ग फ़ुट<br>• 1 एकड़ = 100 डिसमिल = 43,560 वर्ग फ़ुट",
+        toastInvalid: "सही लंबाई और चौड़ाई लिखें",
+        toastCopy: "परिणाम कॉपी हो गया!",
+        toastCopyFail: "कॉपी नहीं हो सका",
+        toastClear: "इतिहास हटाया गया"
+      },
+      ar: {
+        topLabel: "حاسبة الأراضي",
+        darkMode: "الوضع الداكن",
+        lightMode: "الوضع الفاتح",
+        title: "حاسبة الأراضي",
+        subtitle: "تحويل دقيق بين الديسيمال والكاتا والبيغا والفدان والقدم المربع",
+        apkBtn: "📥 تحميل تطبيق Android APK",
+        sec1: "1. محول الوحدات",
+        amount: "أدخل الكمية",
+        phAmount: "مثال: 5",
+        selectUnit: "اختر الوحدة",
+        optShot: "ديسيمال / شوتانغشو",
+        decimal: "ديسيمال",
+        katha: "كاتا",
+        bigha: "بيغا",
+        acre: "فدان",
+        sqft: "قدم مربع",
+        sqm: "متر مربع",
+        totalSqft: "إجمالي القدم المربع",
+        copyBtn: "نسخ النتيجة",
+        shareBtn: "مشاركة",
+        sec2: "2. القياس بالطول والعرض",
+        length: "الطول (قدم)",
+        phLen: "مثال: 60",
+        width: "العرض (قدم)",
+        phWid: "مثال: 30",
+        calculate: "احسب واحفظ",
+        history: "3. سجل الحسابات",
+        clearBtn: "مسح",
+        noHistory: "لا توجد حسابات محفوظة.",
+        sec4: "القواعد الأساسية لقياس الأراضي",
+        formulaText: "• 1 ديسيمال = 435.6 قدم مربع<br>• 1 كاتا = 720 قدم مربع (~1.65 ديسيمال)<br>• 1 بيغا = 20 كاتا = 33 ديسيمال = 14,400 قدم مربع<br>• 1 فدان = 100 ديسيمال = 43,560 قدم مربع",
+        toastInvalid: "أدخل طولاً وعرضاً صحيحين",
+        toastCopy: "تم نسخ النتيجة!",
+        toastCopyFail: "فشل النسخ",
+        toastClear: "تم مسح السجل"
+      }
+    };
+
+    const toSqft = { shotangsho: 435.6, katha: 720, bigha: 14400, acre: 43560, sqft: 1, sqm: 10.7639 };
+    function fmt(n) { return Number(n).toLocaleString('en-US', {maximumFractionDigits: 3}); }
+
+    function getCurrentLang() {
+      return localStorage.getItem('jomi_lang') || 'bn';
+    }
+
+    function convert() {
+      const v = parseFloat(document.getElementById('val').value) || 0;
+      const u = document.getElementById('unit').value;
+      const sqft = v * toSqft[u];
+      document.getElementById('r-shot').textContent = fmt(sqft / 435.6);
+      document.getElementById('r-katha').textContent = fmt(sqft / 720);
+      document.getElementById('r-bigha').textContent = fmt(sqft / 14400);
+      document.getElementById('r-acre').textContent = fmt(sqft / 43560);
+      document.getElementById('r-sqft').textContent = fmt(sqft);
+      document.getElementById('r-sqm').textContent = fmt(sqft / 10.7639);
+    }
+
+    function calcArea() {
+      const t = translations[getCurrentLang()] || translations.bn;
+      const l = parseFloat(document.getElementById('len').value) || 0;
+      const w = parseFloat(document.getElementById('wid').value) || 0;
+      if (l <= 0 || w <= 0) {
+        showToast(t.toastInvalid);
+        return;
+      }
+      const sqft = l * w;
+      const shot = fmt(sqft / 435.6);
+      const katha = fmt(sqft / 720);
+      document.getElementById('a-sqft').textContent = fmt(sqft);
+      document.getElementById('a-shot').textContent = shot;
+      document.getElementById('a-katha').textContent = katha;
+      document.getElementById('a-bigha').textContent = fmt(sqft / 14400);
+      document.getElementById('area-res').style.display = 'grid';
+      saveHistory(`${l}×${w} ft = ${shot} ${t.decimal} (${katha} ${t.katha})`);
+    }
+
+    function getSummaryText() {
+      const t = translations[getCurrentLang()] || translations.bn;
+      return `${t.title}:\n${t.decimal}: ${document.getElementById('r-shot').textContent}\n${t.katha}: ${document.getElementById('r-katha').textContent}\n${t.bigha}: ${document.getElementById('r-bigha').textContent}\n${t.acre}: ${document.getElementById('r-acre').textContent}\n${t.sqft}: ${document.getElementById('r-sqft').textContent}\n${t.sqm}: ${document.getElementById('r-sqm').textContent}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 1800);
+    }
+
+    function copyText() {
+      const t = translations[getCurrentLang()] || translations.bn;
+      const text = getSummaryText();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast(t.toastCopy));
+      } else {
+        showToast(t.toastCopyFail);
+      }
+    }
+
+    function shareText() {
+      const t = translations[getCurrentLang()] || translations.bn;
+      const text = getSummaryText();
+      if (navigator.share) {
+        navigator.share({ title: t.title, text: text });
+      } else {
+        copyText();
+      }
+    }
+    function saveHistory(entry) {
+      let list = JSON.parse(localStorage.getItem('j
