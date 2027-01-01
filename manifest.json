@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.shaintech.jomicalculator",
+    "sha256_cert_fingerprints": [
+      "8E:28:ED:09:82:FE:9F:E6:10:A7:E1:5C:C5:58:31:34:9E:D0:09:48:1B:92:FA:4C:CA:09:9E:C6:5C:60:5E:76"
+    ]
+  }
+}]
